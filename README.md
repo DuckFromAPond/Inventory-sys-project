@@ -1,5 +1,8 @@
 # Backend Final Project - Group 6
 
+> [!NOTE]
+> **This is a demo of an archived course project.** The live version runs on an in-memory database with sample data: nothing you do there is saved, and all data resets whenever the server restarts. See [Live Demo](#live-demo).
+
 A comprehensive inventory and asset management system with role-based access control, dual authentication methods (web + API), and multi-database support (MongoDB & Supabase).
 
 ## Overview
@@ -11,7 +14,29 @@ This is a full-stack backend application built with **Express.js** that provides
 - **Check-in/Check-out System** - Track item transactions with timestamps
 - **Admin Dashboard** - User management, API key management, and reporting
 - **Dual Interfaces** - Web UI (Handlebars templating) + RESTful API
-- **Multi-Database Support** - Switch between MongoDB and Supabase seamlessly
+- **Multi-Database Support** - Switch between MongoDB and Supabase seamlessly, plus an in-memory provider for the demo
+
+## Live Demo
+
+**Demo:** [DEMO_URL](DEMO_URL)
+
+This project was built as a university group project (Group 6) and is no longer actively developed. The original deployments are offline. The demo was added afterwards so the project can be tried without setting up a database.
+
+- **Sample data only.** The demo uses the in-memory provider (`DB_PROVIDER=memory`), seeded with fictional users and items on startup.
+- **Nothing is saved.** Changes, uploads and new accounts are lost whenever the server restarts.
+- **Slow first load.** The demo is on a free host that sleeps when idle, so the first request can take up to a minute.
+- **Upload limits.** Files are capped at 2 MB each and 50 MB in total.
+
+### Demo Accounts
+
+All accounts use the password `demo1234`.
+
+| Email | Role | Notes |
+| --- | --- | --- |
+| `admin@demo.test` | Admin | User and API key management |
+| `tech1@demo.test` | Technician | Has an item checked out |
+| `tech2@demo.test` | Technician | Has an item checked out |
+| `disabled@demo.test` | Technician | Disabled account, login is rejected |
 
 ## Getting Started
 
@@ -26,8 +51,8 @@ This is a full-stack backend application built with **Express.js** that provides
 1. **Clone the repository**
 
    ```bash
-   git clone https://github.com/TANGHuyming/backend-final-project-group-6.git
-   cd backend-final-project-group-6
+   git clone https://github.com/DuckFromAPond/Inventory-sys-project.git
+   cd Inventory-sys-project
    ```
 
 2. **Install dependencies**
@@ -47,7 +72,7 @@ This is a full-stack backend application built with **Express.js** that provides
 4. **Start the application**
 
    ```bash
-   # Development (with hot-reload via nodemon)
+   # Development (with hot-reload)
    npm run dev
 
    # Production
@@ -55,6 +80,8 @@ This is a full-stack backend application built with **Express.js** that provides
    ```
 
 The application will be available at `http://localhost:3000` (or your configured port/domain/base_url).
+
+> **Quickest way to try it locally:** set `DB_PROVIDER=memory` in `.env`. No database is needed, and the app starts with the demo accounts above.
 
 ## Configuration
 
@@ -68,7 +95,7 @@ BASE_URL=http://localhost:3000         # Full base URL (used in production)
 NODE_ENV=development                   # Environment: development or production
 
 # Database Configuration
-DB_PROVIDER=mongodb                    # Database provider: mongodb or supabase
+DB_PROVIDER=mongodb                    # Database provider: mongodb, supabase or memory
 MONGO_URI=mongodb://...                # MongoDB connection string (if using MongoDB)
 SUPABASE_URL=https://...               # Supabase project URL (if using Supabase)
 SUPABASE_SERVICE_ROLE_KEY=...          # Supabase service role key (if using Supabase)
@@ -80,13 +107,22 @@ SESSION_SECRET=your-session-secret     # Secret for session management
 
 ### Database Provider Selection
 
-The application supports two database backends:
+The application supports three database backends:
 
 #### MongoDB
 
 - Set `DB_PROVIDER=mongodb`
 - Provide a valid `MONGO_URI` (e.g., `mongodb://localhost:27017/inventory`)
 - Supports local MongoDB or MongoDB Atlas
+
+- Run `npm run seed` to reset a **local** database and fill it with the demo data (refuses to run against a remote database)
+
+#### Memory (demo)
+
+- Set `DB_PROVIDER=memory`
+- No database or credentials needed
+- Seeds itself with the demo data on startup; all data, including uploaded files, is held in RAM and lost on restart
+- Used for the hosted demo
 
 #### Supabase (PostgreSQL)
 
@@ -125,6 +161,8 @@ backend-final-project-group-6/
 ├── data/                           # Database providers & models
 │   ├── MongoDBProvider.js          # MongoDB implementation
 │   ├── SupabaseProvider.js         # Supabase implementation
+│   ├── MemoryProvider.js           # In-memory implementation (demo)
+│   ├── demoData.js                 # Demo data for seeding
 │   ├── databaseProvider.js         # Base interface
 │   ├── models/                     # Data models/schemas
 │   └── databaseSchema/             # Schema definitions
@@ -134,6 +172,8 @@ backend-final-project-group-6/
 ├── views/                          # Handlebars templates
 │   ├── layouts/                    # Layout templates
 │   └── partials/                   # Reusable partial components
+├── scripts/
+│   └── seed.js                     # Reset a local MongoDB with demo data
 ├── public/                         # Static assets (CSS, JS, images)
 ├── package.json                    # Dependencies & scripts
 └── .env.example                    # Environment variable template
@@ -281,10 +321,7 @@ GET    /files/:bucket/:id          - Reference/Image file
 ```
 
 ## API Examples
-the following uses the development build as an example, please use the production links for live testing: 
-
-- https://backend-final-project-group-6.onrender.com
-- https://backend-final-project-group-6.up.railway.app (alternative railway deployment)
+The examples below use a local server. To try them against the demo, replace `http://localhost:3000` with the [demo URL](#live-demo) and use the demo accounts.
 
 ### Authentication
 
@@ -299,7 +336,7 @@ Authenticates a user and provides a session token.
 ```bash
 curl -X POST http://localhost:3000/api/login \
      -H "Content-Type: application/json" \
-     -d '{"email": "admin@gmail.com", "password": "admin"}'
+     -d '{"email": "admin@demo.test", "password": "demo1234"}'
 ```
 
 ---
@@ -616,16 +653,6 @@ curl -X POST http://localhost:3000/api/transactions/checkin \
 
 > **Document field requirements:** `.pdf`, `.doc`, `.docx` only — max 20MB
 
-### Development
-- **nodemon** - Auto-reload development server
-
-## Scripts
-
-```bash
-npm start          # Run production server
-npm run dev        # Run development server with hot-reload
-npm test           # Run tests
-```
 ## Security Features
 
 - **Password Hashing** - bcryptjs for secure password storage
@@ -638,10 +665,10 @@ npm test           # Run tests
 
 ### CORS Whitelist
 
-Configure allowed origins in `app.js`:
+Allowed origins are set in `app.js`:
 
-- `http://localhost:3000`   (only for development)
-- `https://backend-final-project-group-6.onrender.com` (for production)
+- `BASE_URL` from `.env` (set this to the deployed URL in production)
+- `http://localhost:<PORT>` (only for development)
 
 ## Dependencies
 
@@ -673,7 +700,8 @@ Configure allowed origins in `app.js`:
 ```bash
 npm start          # Run production server
 npm run dev        # Run development server with hot-reload
-npm test           # Run tests
+npm run build      # Build Tailwind CSS
+npm run seed       # Reset a local MongoDB with demo data
 ```
 
 ## Known Issues & TODOs
@@ -682,7 +710,6 @@ npm test           # Run tests
 - [ ] Admin routes file commented out (functionality in public.routes.js)
 - [ ] Navigation system pending finalization
 - [ ] CloudFlare hosting configuration needed
-- [ ] API checkout/checkin endpoints commented out (routes/api.routes.js)
 
 ## Environment Notes
 
@@ -692,13 +719,19 @@ npm test           # Run tests
 
 ## Database Providers
 
-Both database providers implement the same interface (see `databaseProvider.js`):
+All database providers implement the same interface (see `databaseProvider.js`):
 
 ### MongoDB Provider
 
 - File: `data/MongoDBProvider.js`
 - Uses Mongoose for schema management
 - Supports local and Atlas deployments
+
+### Memory Provider
+
+- File: `data/MemoryProvider.js`
+- Plain JavaScript `Map`s, no external services
+- Added after the course for the hosted demo
 
 ### Supabase Provider
 
@@ -713,8 +746,8 @@ ISC License
 
 ## Repository
 
-- **GitHub**: https://github.com/TANGHuyming/backend-final-project-group-6
-- **Issues**: https://github.com/TANGHuyming/backend-final-project-group-6/issues
+- **This repository (demo)**: https://github.com/DuckFromAPond/Inventory-sys-project
+- **Original group repository**: https://github.com/TANGHuyming/backend-final-project-group-6
 
 ## Support
 
@@ -726,6 +759,6 @@ For issues or questions:
 
 ---
 
-**Last Updated**: 2026-04-27  
+**Last Updated**: 2026-12-14  
 **Node Version**: v18+  
-**Status**: Active Development
+**Status**: Archived course project, maintained as a demo

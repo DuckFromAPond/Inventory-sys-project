@@ -3,6 +3,7 @@
 const mockData = require('../data/data');
 const SupabaseProvider = require("../data/SupabaseProvider");
 const MongoDBProvider = require("../data/MongoDBProvider");
+const MemoryProvider = require("../data/MemoryProvider");
 
 async function createDatabaseProvider() {
 	const rawProvider = (process.env.DB_PROVIDER || "mongodb").trim().toLowerCase();
@@ -15,6 +16,9 @@ async function createDatabaseProvider() {
 	} 
     else if  (providerKey === "supabase" || providerKey === "postgres") {
 		provider = new SupabaseProvider();
+	}
+	else if (providerKey === "memory") {
+		provider = new MemoryProvider();
 	} else {
 		throw new Error(
 			`Unknown database provider: "${rawProvider}". Expected "supabase" or set up your own DB`
