@@ -18,7 +18,7 @@ This is a full-stack backend application built with **Express.js** that provides
 
 ## Live Demo
 
-**Demo:** [DEMO_URL](https://inventory-sys-project.onrender.com)
+**Demo:** [https://inventory-sys-project.onrender.com](https://inventory-sys-project.onrender.com)
 
 This project was built as a university group project (Group 6) and is no longer actively developed. The original deployments are offline. The demo was added afterwards so the project can be tried without setting up a database.
 
